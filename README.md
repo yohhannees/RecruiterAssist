@@ -49,3 +49,11 @@ python scripts/ingest_sample_transcript.py
 ```
 
 This reads `data/samples/solidity_transcript.txt` and prints candidate-only evidence chunks. Interviewer and recruiter turns are parsed for turn indexing but are not emitted as evidence.
+
+## Run The Frontend
+
+```bash
+streamlit run src/recruiterassist/ui/streamlit_app.py
+```
+
+The frontend currently supports JD library management, editable parsed requirements, and candidate-only transcript evidence extraction. Retrieval, evidence assessment, scoring, and reports are intentionally not mocked; those are the next backend steps.

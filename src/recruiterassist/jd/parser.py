@@ -151,7 +151,7 @@ class JDParser:
                 current_importance = RequirementImportance.REQUIRED
                 continue
 
-            bullet_match = re.match(r"^(?:[-*•]|\d+[.)])\s+(?P<text>.+)$", line)
+            bullet_match = re.match(r"^(?:[-*]|\d+[.)])\s+(?P<text>.+)$", line)
             if bullet_match:
                 flush_current()
                 current_text = [bullet_match.group("text").strip()]

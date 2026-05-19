@@ -17,9 +17,9 @@ _TIMESTAMP_PATTERN = r"\d{1,2}:\d{2}(?::\d{2})?"
 _SPEAKER_LINE_RE = re.compile(
     rf"""
     ^\s*
-    (?:\[(?P<start_a>{_TIMESTAMP_PATTERN})(?:\s*[-–]\s*(?P<end_a>{_TIMESTAMP_PATTERN}))?\]\s*)?
-    (?P<speaker>[A-Za-z][A-Za-z0-9 ._'’-]{{0,60}})
-    (?:\s*\[(?P<start_b>{_TIMESTAMP_PATTERN})(?:\s*[-–]\s*(?P<end_b>{_TIMESTAMP_PATTERN}))?\])?
+    (?:\[(?P<start_a>{_TIMESTAMP_PATTERN})(?:\s*-\s*(?P<end_a>{_TIMESTAMP_PATTERN}))?\]\s*)?
+    (?P<speaker>[A-Za-z][A-Za-z0-9 ._'-]{{0,60}})
+    (?:\s*\[(?P<start_b>{_TIMESTAMP_PATTERN})(?:\s*-\s*(?P<end_b>{_TIMESTAMP_PATTERN}))?\])?
     \s*:\s*
     (?P<text>.*)
     $
@@ -27,7 +27,7 @@ _SPEAKER_LINE_RE = re.compile(
     re.VERBOSE,
 )
 _INLINE_TIMESTAMP_RE = re.compile(
-    rf"\[?{_TIMESTAMP_PATTERN}(?:\s*[-–]\s*{_TIMESTAMP_PATTERN})?\]?"
+    rf"\[?{_TIMESTAMP_PATTERN}(?:\s*-\s*{_TIMESTAMP_PATTERN})?\]?"
 )
 _FILLER_RE = re.compile(
     r"\b(?:um+|uh+|erm|hmm+|you know|i mean|sort of|kind of)\b[, ]*",
