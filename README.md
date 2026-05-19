@@ -22,15 +22,17 @@ flowchart LR
 
 ## Current Build Step
 
-Step 2 is implemented:
+Steps 2 and 3 are implemented:
 
 - SQLite JD library for saved JDs and editable structured requirements.
 - JD parser that converts free-text JDs into discrete requirements.
 - Requirement tagging by type and importance.
 - Compound requirement handling, including keeping DeFi protocol lists as one requirement with detail sub-items.
 - Sample Solidity Ethereum Developer JD for immediate verification.
+- Transcript ingester with speaker attribution and candidate-only evidence extraction.
+- Sample Solidity interview transcript for immediate verification.
 
-Upcoming steps will add transcript ingestion, requirement-driven retrieval, assessment, scoring, evaluation, UI, resume ingestion, and code-sample ingestion.
+Upcoming steps will add requirement-driven retrieval, assessment, scoring, evaluation, UI, resume ingestion, and code-sample ingestion.
 
 ## Run The Sample Parser
 
@@ -39,3 +41,11 @@ python scripts/parse_sample_jd.py
 ```
 
 This reads `data/samples/solidity_jd.md`, stores the parsed JD in `data/recruiterassist.sqlite`, and prints the structured requirements.
+
+## Run The Sample Transcript Ingester
+
+```bash
+python scripts/ingest_sample_transcript.py
+```
+
+This reads `data/samples/solidity_transcript.txt` and prints candidate-only evidence chunks. Interviewer and recruiter turns are parsed for turn indexing but are not emitted as evidence.

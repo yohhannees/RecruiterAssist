@@ -1,0 +1,14 @@
+[00:00:03] Interviewer: Hi Maya, thanks for taking the time today. Can you hear me okay?
+[00:00:08] Candidate: Yeah, I can hear you. Nice to meet you.
+[00:00:15] Interviewer: Great. To start, could you summarize your Solidity background?
+[00:00:21] Candidate: I have been writing Solidity for about six years, mostly on Ethereum mainnet and L2s. The last four years were focused on DeFi smart contracts, including vaults, lending integrations, and AMM routing.
+[00:01:05] Interviewer: We use Foundry here. Have you worked with it?
+[00:01:10] Candidate: I use Foundry day to day for unit tests, fuzz tests, invariant tests, and fork tests. I still maintain a few Hardhat scripts for deployment and verification, but most of my testing workflow is Foundry.
+[00:01:46] Interviewer: Tell me about security work you have done.
+[00:01:52] Candidate: I have led internal reviews before external audits. I focus on reentrancy, access control boundaries, oracle assumptions, upgrade storage layout, and economic edge cases like liquidation incentives.
+[00:02:33] Interviewer: Our product touches Pendle, CurveFi, 1inch, AaveV3, and Morpho. Any familiarity there?
+[00:02:42] Candidate: I integrated Curve pools and 1inch routing in a treasury rebalancer. I have also built against AaveV3 lending positions. I have read Pendle docs for yield tokenization, but I have not shipped production code on Pendle or Morpho.
+[00:03:26] Interviewer: How do you communicate tradeoffs with non-security stakeholders?
+[00:03:31] Candidate: I usually frame risks around user impact and operational cost. For example, I explained why a cheaper oracle path increased manipulation risk and helped product choose a slightly more expensive but safer design.
+[00:04:11] Recruiter: We are near time. I will send next steps over email.
+[00:04:16] Candidate: Sounds good, thank you. I am available next week except Wednesday afternoon.
