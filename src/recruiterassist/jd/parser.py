@@ -59,6 +59,9 @@ class JDParser:
 
     def parse_requirements(self, jd_text: str, *, jd_id: str | None = None) -> list[Requirement]:
         parsed = self.parse(jd_text, jd_id=jd_id)
+        return self.to_requirements(parsed, jd_id=jd_id)
+
+    def to_requirements(self, parsed: ParsedJD, *, jd_id: str | None = None) -> list[Requirement]:
         return [
             Requirement(
                 id=f"{jd_id}-req-{index:02d}" if jd_id else f"req-{index:02d}",
