@@ -22,6 +22,7 @@ class JDRepository:
     def __init__(self, db_path: str | Path) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self.initialize()
 
     def connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path)
@@ -43,7 +44,6 @@ class JDRepository:
         requirements: Iterable[Requirement] = (),
         jd_id: str | None = None,
     ) -> JobDescription:
-        self.initialize()
         new_id = jd_id or f"jd_{uuid.uuid4().hex[:12]}"
         now = _utc_now_iso()
 
@@ -73,7 +73,6 @@ class JDRepository:
         )
 
     def list_job_descriptions(self) -> list[JobDescription]:
-        self.initialize()
         with self.connect() as conn:
             rows = conn.execute(
                 """
@@ -96,7 +95,6 @@ class JDRepository:
         ]
 
     def get_job_description(self, jd_id: str) -> JobDescription | None:
-        self.initialize()
         with self.connect() as conn:
             row = conn.execute(
                 """
@@ -121,7 +119,6 @@ class JDRepository:
         )
 
     def replace_requirements(self, jd_id: str, requirements: Iterable[Requirement]) -> list[Requirement]:
-        self.initialize()
         now = _utc_now_iso()
         prepared_requirements = [
             requirement.model_copy(update={"jd_id": jd_id})
@@ -142,7 +139,6 @@ class JDRepository:
         if requirement.jd_id is None:
             raise ValueError("Cannot update a requirement without jd_id.")
 
-        self.initialize()
         now = _utc_now_iso()
         with self.connect() as conn:
             conn.execute(
@@ -218,6 +214,13 @@ class JDRepository:
                 for requirement in requirements
             ],
         )
+
+    def delete_job_description(self, jd_id: str) -> bool:
+        with self.connect() as conn:
+            cursor = conn.execute(
+                "DELETE FROM job_descriptions WHERE id = ?", (jd_id,)
+            )
+        return cursor.rowcount > 0
 
     def _load_requirements(self, conn: sqlite3.Connection, jd_id: str) -> list[Requirement]:
         rows = conn.execute(

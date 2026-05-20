@@ -46,3 +46,6 @@ class JDLibrary:
 
     def update_requirement(self, requirement: Requirement) -> Requirement:
         return self.repository.update_requirement(requirement)
+
+    def delete_role(self, jd_id: str) -> bool:
+        return self.repository.delete_job_description(jd_id)

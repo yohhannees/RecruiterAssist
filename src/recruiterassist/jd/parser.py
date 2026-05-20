@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 from dataclasses import dataclass
 from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
 
+from recruiterassist.config import get_settings
 from recruiterassist.domain.schemas import (
     Requirement,
     RequirementImportance,
@@ -40,7 +40,7 @@ class Bullet:
 class JDParser:
     def __init__(self, *, use_llm: bool | None = None, model: str | None = None) -> None:
         self.use_llm = use_llm
-        self.model = model or os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514")
+        self.model = model or get_settings().anthropic_model
 
     def parse(self, jd_text: str, *, jd_id: str | None = None) -> ParsedJD:
         parsed = self._parse_with_llm_if_configured(jd_text) or self._parse_heuristic(jd_text)
@@ -80,7 +80,7 @@ class JDParser:
     def _parse_with_llm_if_configured(self, jd_text: str) -> ParsedJD | None:
         if self.use_llm is False:
             return None
-        if self.use_llm is None and not os.getenv("ANTHROPIC_API_KEY"):
+        if self.use_llm is None and not get_settings().llm_available:
             return None
 
         try:
@@ -90,6 +90,9 @@ class JDParser:
             if self.use_llm:
                 raise
             return None
+
+        if self.use_llm:
+            get_settings().require_llm()
 
         llm = ChatAnthropic(model=self.model, temperature=0)
         response = llm.invoke(
