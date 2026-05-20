@@ -180,3 +180,74 @@ class EvidenceAnalyzer:
                 )
 
         return cards
+
+    # ------------------------------------------------------------------
+    # Follow-up question generation
+    # ------------------------------------------------------------------
+
+    def generate_questions(
+        self,
+        requirements: list[Requirement],
+        cards: list[EvidenceCard],
+    ) -> list[dict[str, str]]:
+        """Return targeted follow-up questions for weak/missing coverage gaps."""
+        get_settings().require_llm()
+
+        req_map = {r.id: r for r in requirements}
+        gaps = [
+            c for c in cards
+            if c.coverage_label in (CoverageLabel.NONE, CoverageLabel.WEAK)
+        ]
+        if not gaps:
+            return []
+
+        lines: list[str] = []
+        for card in gaps:
+            req = req_map.get(card.requirement_id)
+            if req:
+                lines.append(
+                    f'requirement_id={card.requirement_id!r} | "{req.text}" | '
+                    f"coverage={card.coverage_label} | note: {card.rationale}"
+                )
+
+        prompt = (
+            "For each gap below, generate 1-2 targeted follow-up interview questions.\n\n"
+            "## Coverage Gaps\n" + "\n".join(lines) + "\n\n"
+            "Return ONLY valid JSON:\n"
+            '{"questions": [{"question": "...", "requirement_id": "...", "rationale": "..."}]}'
+        )
+
+        system = (
+            "You are a technical hiring manager. Generate specific, behavioral or "
+            "demonstrative interview questions (not yes/no) that directly probe the "
+            "identified coverage gaps. Make questions concrete and role-specific."
+        )
+
+        settings = get_settings()
+        client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+        response = client.messages.create(
+            model=self.model,
+            max_tokens=1024,
+            system=system,
+            messages=[{"role": "user", "content": prompt}],
+        )
+        content = str(response.content[0].text).strip()
+        if content.startswith("```"):
+            _, _, rest = content.partition("\n")
+            content = rest.rstrip("` \n")
+
+        try:
+            payload = json.loads(content)
+        except json.JSONDecodeError:
+            return []
+
+        results: list[dict[str, str]] = []
+        for q in payload.get("questions", []):
+            req_id = q.get("requirement_id", "")
+            req = req_map.get(req_id)
+            results.append({
+                "question": q.get("question", ""),
+                "requirement": req.text if req else req_id,
+                "rationale": q.get("rationale", ""),
+            })
+        return results
